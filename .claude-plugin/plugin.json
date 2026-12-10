@@ -1,0 +1,12 @@
+{
+  "name": "backend-atlas",
+  "description": "Turn any backend codebase into an interactive, Excalidraw-style architecture map and trace every API endpoint hop by hop, from DNS and the load balancer to the database and third-party APIs.",
+  "author": {
+    "name": "Danish Vahora",
+    "url": "https://github.com/DanishVahora"
+  },
+  "homepage": "https://danishvahora.github.io/backend-atlas/",
+  "repository": "https://github.com/DanishVahora/backend-atlas",
+  "license": "MIT",
+  "keywords": ["architecture", "architecture-diagram", "backend", "api", "fastapi", "django", "express", "onboarding", "system-design", "visualization", "agent-skills"]
+}

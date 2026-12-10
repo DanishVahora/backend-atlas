@@ -1,0 +1,31 @@
+name: Bug report
+description: Something in the scan, the build or the viewer is broken
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. python3 scan.py ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: OS, Python version, browser (for viewer issues), Claude Code version
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output, warnings or a screenshot
+      render: text

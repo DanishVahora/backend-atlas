@@ -1,0 +1,34 @@
+name: Stack or pattern not detected
+description: The scanner missed routes, dependencies, tables or infrastructure in your project
+labels: ["scanner"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks! A few lines that show the shape of the code are enough. Please don't paste private code, secrets or hostnames.
+  - type: input
+    id: stack
+    attributes:
+      label: Framework and version
+      placeholder: e.g. FastAPI 0.118, Express 5, Django 5.1
+    validations:
+      required: true
+  - type: textarea
+    id: pattern
+    attributes:
+      label: Minimal code that is not detected
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected on the map
+      placeholder: e.g. POST /api/v1/items with the get_current_user guard
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant scan output or warnings
+      description: Paste the summary printed by scan.py, or the "warnings" list from .atlas/scan.json.
+      render: text

@@ -1,0 +1,13 @@
+[Unit]
+Description=Shop API (gunicorn + uvicorn workers)
+After=network.target
+
+[Service]
+User=shop
+WorkingDirectory=/srv/shop-api
+EnvironmentFile=/srv/shop-api/.env
+ExecStart=/srv/shop-api/venv/bin/gunicorn app.main:app -k uvicorn.workers.UvicornWorker -w 4 -b 127.0.0.1:8000
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

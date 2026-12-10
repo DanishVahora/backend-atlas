@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: traces-express-login
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A self-contained .atlas/index.html is produced. The map shows Render as the platform in front of the Node
+  process (from render.yaml), the Express app, the auth and notes routers, PostgreSQL via Prisma with the User
+  and Note tables in the Data view, and Redis. Because the stack is not Python, the agent reads the login handler
+  and curates POST /api/auth/login with explicit steps or annotations covering the Redis attempt counter, the
+  Prisma user lookup, the bcrypt comparison and JWT signing, plus 400, 401 and 429 responses with "when"
+  explanations. The final reply explains the login flow briefly and says what is inferred.

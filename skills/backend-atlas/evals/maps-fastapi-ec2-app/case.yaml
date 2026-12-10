@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: maps-fastapi-ec2-app
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A self-contained .atlas/index.html is produced for the project. The curated .atlas/atlas.json models the
+  real deployment found in the repo: a client, DNS, an EC2-style VM, nginx terminating TLS (from deploy/nginx.conf),
+  gunicorn with 4 uvicorn workers under systemd (from deploy/shop-api.service), the FastAPI app, PostgreSQL and the
+  external payments API, with an ingress segment that ends at the app node. POST /api/orders is curated (story or
+  annotations) and its trace shows the stock read, the payment call and the order write in that order. Nothing
+  from .env is copied into the atlas. The final reply links the page and names which pieces are inferred.

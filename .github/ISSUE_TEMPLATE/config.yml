@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and show-and-tell
+    url: https://github.com/DanishVahora/backend-atlas/discussions
+    about: Ask how to map a tricky setup, or share the atlas you built.

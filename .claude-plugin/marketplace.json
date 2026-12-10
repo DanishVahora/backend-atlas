@@ -1,0 +1,17 @@
+{
+  "name": "backend-atlas",
+  "description": "Turn any backend codebase into an interactive architecture map and watch every API request travel through it.",
+  "owner": {
+    "name": "Danish Vahora",
+    "url": "https://github.com/DanishVahora"
+  },
+  "plugins": [
+    {
+      "name": "backend-atlas",
+      "source": "./",
+      "description": "Turn any backend codebase into an interactive, Excalidraw-style architecture map and trace every API endpoint hop by hop, from DNS and the load balancer to the database and third-party APIs.",
+      "category": "development",
+      "tags": ["architecture", "diagram", "backend", "api", "onboarding", "visualization"]
+    }
+  ]
+}

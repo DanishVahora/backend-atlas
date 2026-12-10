@@ -1,0 +1,18 @@
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_KEY }}
+      - name: Ship to EC2
+        run: |
+          rsync -az --delete --exclude .git --exclude .env ./ deploy@api.shop.example.com:/srv/shop-api/
+          ssh deploy@api.shop.example.com 'cd /srv/shop-api && venv/bin/pip install -r requirements.txt && sudo systemctl restart shop-api'
