@@ -34,7 +34,7 @@ The scanner hands you evidence; this guide turns evidence into nodes, edges and 
 | `REDIS_URL`/`CACHE_URL`, `elasticache` in IaC | Shared cache | relabel the cache node, note managed vs self-hosted |
 | CORS origins setting, README "frontend", a client SDK folder | Who calls the API | client nodes (`browser`, `desktop`, `mobile`, `partner`) |
 | `*_API_URL` env names + an HTTP client module | Outbound calls to that service | the scanner's `ext:*` node — give it a real label and role |
-| Two workflows deploying differently (e.g. prod over SSH, staging to ECS) | Two environments with different topologies | `environments` + `env` tags + `ingress@<env>` (section 6) |
+| Two workflows deploying differently (e.g. production to Kubernetes, preview builds to a PaaS) | Two environments with different topologies | `environments` + `env` tags + `ingress@<env>` (section 6) |
 
 ## 2. Platform recipes
 
@@ -90,19 +90,19 @@ Each recipe lists the nodes (tier in brackets) and an `ingress` segment. Adapt i
 
 ## 5. Data stores, secrets, CI/CD
 
-- Relabel scanned data nodes with what they really are ("PostgreSQL 16 on RDS", "Memcached (optional shared tier)") and explain connection pooling or read/write split in the role if the code shows it (e.g. separate read engine/pool).
-- A replica only exists if config or code points reads at a different host. Two pools on one URL is not a replica — say "separate read pool, same database".
+- Relabel scanned data nodes with what they really are ("PostgreSQL 16 on RDS", "Redis 7 on ElastiCache") and explain connection pooling or read/write split in the role if the code shows it.
+- A replica only exists if config or code points reads at a different host. If every connection uses the same host, do not draw a replica.
 - Secrets: one `secrets` node (Secrets Manager / SSM / Vault / platform env) with an edge to where they are loaded (container start, app boot). Never list secret values; listing a few env var *names* in facts is fine.
 - CI/CD: `repo` (GitHub) → `ci` (Actions workflow) → `registry` (if images) → target. Add a `deploy` flow per environment; it teaches how code reaches production.
 - Observability: CloudWatch, Sentry, Datadog nodes only with evidence; one edge from the app is enough.
 
 ## 6. Several environments
 
-When prod and staging differ (common: prod on a VM, staging on containers):
+When environments differ (for example production on Kubernetes and previews on a PaaS):
 
-1. `"environments": [{"id": "prod", "label": "Production"}, {"id": "stag", "label": "Staging"}]` (first is the default).
+1. `"environments": [{"id": "prod", "label": "Production"}, {"id": "staging", "label": "Staging"}]` (first is the default).
 2. Tag environment-specific nodes `"env": ["prod"]`; shared nodes (app code, DB if shared, third parties) stay untagged.
-3. Write `segments["ingress@prod"]` and `segments["ingress@stag"]`; keep a plain `ingress` equal to the default so nothing breaks.
+3. Write `segments["ingress@prod"]` and `segments["ingress@staging"]`; keep a plain `ingress` equal to the default so nothing breaks.
 4. One deploy flow per environment.
 5. Say in `notes` which environment is which and where they differ.
 

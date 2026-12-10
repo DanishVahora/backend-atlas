@@ -160,7 +160,7 @@ No. The scripts run locally and make no network calls. When you use the skill th
 <details>
 <summary><b>How long does it take?</b></summary>
 
-The scan takes seconds: about 5 seconds for a 140-endpoint FastAPI service with 600 files. A fully curated atlas (infrastructure, ingress path and stories for the key flows) is usually 15 to 30 minutes of agent time on a real service.
+The scan takes seconds: about half a second for the demo project (the FastAPI full-stack template: 23 endpoints, about 150 source files), and it grows roughly with the number of files. A fully curated atlas (infrastructure, ingress path and stories for the key flows) is usually 15 to 30 minutes of agent time.
 </details>
 
 <details>

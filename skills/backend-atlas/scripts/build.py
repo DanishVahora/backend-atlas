@@ -17,7 +17,7 @@ Merge rules (summary — full reference in references/atlas-format.md):
   nodes / edges        merged by id (overlay fields win, lists replace);
                        {"hidden": true} removes, {"replacedBy": "<id>"} rewires
                        every reference to another node
-  segments             overlay replaces by key (e.g. "ingress", "ingress@stag")
+  segments             overlay replaces by key (e.g. "ingress", "ingress@staging")
   flows                matched by "id" or "endpoint": "METHOD /path"; fields win;
                        "steps" replaces the trace, "annotate" edits matching steps,
                        new ids add flows (jobs, webhooks, deploys ...)

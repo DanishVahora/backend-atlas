@@ -30,7 +30,7 @@
 | `flows` | array | enrich scanned flows, add new ones |
 | `featured` | array | flow ids or `"METHOD /path"` strings shown under "Start here" |
 | `notes` | array | callouts on the overview: `"text"` or `{"text": "...", "kind": "warn"}` |
-| `concepts` | object | add or override Learn cards: `{"envelope-encryption": {"title": ..., "category": "integrations", "oneLiner": ..., "how": [...], "why": ..., "analogy": ..., "watchOut": [...], "related": [...]}}` |
+| `concepts` | object | add or override Learn cards: `{"feature-flags": {"title": ..., "category": "app", "oneLiner": ..., "how": [...], "why": ..., "analogy": ..., "watchOut": [...], "related": [...]}}` |
 | `layout` | object | default node positions `{"node-id": [x, y]}` (copy from the viewer: Help → Copy layout) |
 
 ## 2. Nodes
@@ -41,14 +41,14 @@
   "label": "Application Load Balancer",
   "kind": "load-balancer",
   "tier": "network",
-  "sub": "HTTPS :443 → targets :8000",
-  "summary": "Public entry point for staging traffic.",
-  "role": "Terminates TLS with the ACM certificate, then forwards to healthy ECS tasks on port 8000. Health check: GET /api/v1/health.",
+  "sub": "HTTPS :443 → targets :8080",
+  "summary": "Public entry point for all API traffic.",
+  "role": "Terminates TLS with the ACM certificate, then forwards to healthy ECS tasks on port 8080. Health check: GET /healthz.",
   "tech": ["AWS ALB"],
-  "facts": [{"label": "Listener", "value": "443 HTTPS"}, {"label": "Health check", "value": "/api/v1/health"}],
+  "facts": [{"label": "Listener", "value": "443 HTTPS"}, {"label": "Health check", "value": "/healthz"}],
   "refs": [{"path": "infra/ecs/task-definition.json", "line": 1, "label": "port mapping"}],
   "confidence": "inferred",
-  "env": ["stag"],
+  "env": ["prod"],
   "group": null,
   "order": 1
 }
@@ -76,14 +76,14 @@
 ## 3. Edges
 
 ```json
-{"from": "alb", "to": "ecs-task", "label": "HTTP :8000", "kind": "sync", "protocol": "HTTP", "description": "Target group forwards to the task's private IP."}
+{"from": "alb", "to": "ecs-task", "label": "HTTP :8080", "kind": "sync", "protocol": "HTTP", "description": "Target group forwards to the task's private IP."}
 ```
 
 `kind`: `sync` (solid), `async` (dashed), `data` (to a data store), `replication` (dashed, both ends), `deploy` (dotted). `id` defaults to `from->to`; scanned edges merge with yours by that id. `env` works like on nodes. Edge labels appear on curated edges always, on scanned ones only while tracing.
 
 ## 4. Segments and steps
 
-A segment is a reusable list of steps. Every scanned API flow begins with `{"use": "ingress"}`; whatever you define as `segments.ingress` is spliced in there. The ingress must **end at the `app` node** (the scanned framework app), because the scanned steps continue from it. For several environments, define `ingress@prod`, `ingress@stag`; the viewer picks the one matching the selected environment, falling back to `ingress`.
+A segment is a reusable list of steps. Every scanned API flow begins with `{"use": "ingress"}`; whatever you define as `segments.ingress` is spliced in there. The ingress must **end at the `app` node** (the scanned framework app), because the scanned steps continue from it. For several environments, define `ingress@prod`, `ingress@staging`; the viewer picks the one matching the selected environment, falling back to `ingress`.
 
 Step fields:
 

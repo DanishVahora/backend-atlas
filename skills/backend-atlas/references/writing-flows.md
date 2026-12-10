@@ -17,9 +17,9 @@ The scanner gives every endpoint an accurate skeleton: middleware, guards, the c
 
 Aim for 5–12 flows. Look at `build.py <dir> --list flows` and `scan.json` and pick, in roughly this order:
 
-1. **The entry flow** — login, token refresh, or the first call a client makes after start-up (often a "bootstrap"/"me"/"catalog" endpoint). It explains auth once for everything else.
-2. **The core business write** — the thing the product exists to do (create order, file claim, submit form). Usually the longest trace with the most tables written.
-3. **Anything touching money, PII or LLMs** — payments, encryption, de-identification, model calls: these are the parts people are afraid to change.
+1. **The entry flow** — login, token refresh, or the first call a client makes after start-up (often a "me" or "session" endpoint). It explains auth once for everything else.
+2. **The core business write** — the thing the product exists to do (create order, book appointment, publish post). Usually the longest trace with the most tables written.
+3. **Anything touching money, personal data or LLMs** — payments, encryption, personal data, model calls: these are the parts people are afraid to change.
 4. **Real-time or long-lived** — websockets, streaming, uploads.
 5. **The health check** — short, and the one ops staff hit first; a good first "play".
 6. **A flow with a cache** — shows hit vs miss (`304 Not Modified`, ETags, cache-aside).
@@ -31,7 +31,7 @@ The flows a node lists under "N flows pass through here" in the viewer, and `flo
 
 `story` replaces `summary` at the top of the flow inspector. 2–4 sentences, present tense, concrete:
 
-> Returns the product catalogue for the shopper's region. The response is cached per region and catalogue version, so most calls never reach Postgres; clients send `If-None-Match` and get a 304 when nothing changed. The region comes from the store's settings, read through the pricing service.
+> Turns the shopper's cart into an order and charges the card. The order and its line items are written in one transaction, then the payment provider is called with an idempotency key derived from the cart, so a retried request never charges twice. A declined card leaves the order in `pending_payment` and the client gets 402.
 
 Say what the request achieves, then the one or two non-obvious mechanics (cache, transaction, idempotency, fallback). Do not restate the step list.
 
@@ -76,16 +76,17 @@ Add these as new flows with explicit `steps` (see atlas-format.md §5):
 
 ```json
 {
-  "endpoint": "GET /api/v1/catalog",
-  "title": "Load the product catalogue",
-  "story": "The storefront downloads the whole catalogue it needs in one ~2 MB response (≈350 KB gzipped). It is built once per catalogue version and region and served from cache; a client that already has it sends If-None-Match and gets 304.",
+  "endpoint": "POST /api/v1/orders",
+  "title": "Check out a cart",
+  "story": "Turns the shopper's cart into an order and charges the card. The order is written first, then the payment provider is called with an idempotency key derived from the cart, so a retry after a timeout never charges twice.",
   "responses": [
-    {"status": 304, "description": "Not Modified", "when": "The client's ETag matches the current catalogue version."},
+    {"status": 402, "description": "Payment Required", "when": "The payment provider declined the card.", "failsAt": "ext:stripe"},
+    {"status": 409, "description": "Conflict", "when": "This cart was already checked out (unique index on cart_id).", "failsAt": "db:main"},
     {"status": 401, "when": "Missing, expired or wrongly signed access token.", "failsAt": "py:app.api.deps"}
   ],
   "annotate": [
-    {"match": {"to": "cache:redis", "label": "get"}, "set": {"detail": "Cache-aside: look up `catalog:<region>:<version>`; on a hit the handler returns without touching Postgres.", "data": "key: catalog:eu-west:42"}},
-    {"match": {"to": "db:main"}, "set": {"detail": "Only on a cache miss: each section is read through a read-only connection pool, so a slow read never holds a write connection."}, "all": true}
+    {"match": {"to": "db:main", "label": "write orders"}, "set": {"detail": "Inserts the order and its line items in one transaction; the status starts as pending_payment.", "data": "INSERT INTO orders (cart_id, total_cents, status) VALUES (…, 4999, 'pending_payment')"}},
+    {"match": {"to": "ext:stripe"}, "set": {"detail": "Creates the charge with Idempotency-Key set to the cart id, so the provider returns the same charge if the client retries.", "latency": "300–900 ms", "data": "Idempotency-Key: cart_8f2c41"}}
   ]
 }
 ```

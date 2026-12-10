@@ -687,7 +687,7 @@
         "'Restart the service' means asking the manager to stop and start the process, for example sudo systemctl restart myapp."
       ],
       "why": "A process started by hand in an SSH session dies when you log out or when it crashes in the middle of the night. The manager keeps it running unattended.",
-      "analogy": "A night nurse who checks on the patient regularly and calls for help the moment something stops.",
+      "analogy": "A caretaker who walks the building every hour and restarts the boiler the moment it goes out.",
       "watchOut": [
         "An app that crashes on startup is restarted in a loop until systemd gives up (start limit hit); check the logs, not just the status.",
         "Environment variables from your shell profile are not visible to systemd services; set them with Environment= or EnvironmentFile=.",
